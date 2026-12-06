@@ -1,0 +1,12 @@
+# Shared versions for local editing and server training.
+mjlab==1.6.0
+mujoco==3.11.0
+mujoco-warp==3.11.0
+warp-lang @ https://github.com/NVIDIA/warp/releases/download/v1.19.0/warp_lang-1.19.0%2Bcu12-py3-none-manylinux_2_28_x86_64.whl
+rsl-rl-lib==5.4.2
+tensordict==0.14.3
+numpy==2.2.6
+scipy==1.15.3
+matplotlib==3.10.9
+tyro==1.0.17
+PyNaCl==1.6.2

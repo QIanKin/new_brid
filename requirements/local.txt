@@ -1,0 +1,7 @@
+--index-url https://pypi.org/simple
+--extra-index-url https://mirror.sjtu.edu.cn/pytorch-wheels/cpu
+
+# CPU builds provide the same Python API for local editing.
+torch==2.9.1+cpu
+torchvision==0.24.1+cpu
+-r common.txt

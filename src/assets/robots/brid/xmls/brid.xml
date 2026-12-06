@@ -1,0 +1,486 @@
+<mujoco model="Bird">
+  <compiler angle="radian" inertiafromgeom="false" />
+  
+  <default>
+    <geom friction="0.8 0.004 0.0001" solref="0.006 1" />
+    <default class="visual">
+      <geom group="2" contype="0" conaffinity="0" density="0" />
+    </default>
+    <default class="collision">
+      <geom group="3" contype="2" conaffinity="1" rgba=".3 .6 .9 .35" />
+      <default class="perch_contact">
+        <geom condim="6" priority="1" friction=".65 .001 .0008" />
+      </default>
+    </default>
+    <!--脚趾关节公共设置：阻尼、干摩擦、附加惯量和开爪回位弹簧。-->
+    <default class="toe">
+      <joint damping="0.00015" frictionloss="2e-05" armature="3e-07" stiffness="0.002" springref="0.15" />
+    </default>
+  </default>
+  
+  <asset>
+    <material name="body_matte" rgba=".24 .28 .32 1" specular="0" shininess="0" reflectance="0" />
+    <mesh name="left_hip_roll_link" file="assets/visual/left_hip_roll_link.stl" maxhullvert="48" />
+    <mesh name="left_hip_pitch_link" file="assets/visual/left_hip_pitch_link.stl" maxhullvert="48" />
+    <mesh name="left_thigh_inner_link" file="assets/visual/left_thigh_inner_link.stl" maxhullvert="48" />
+    <mesh name="left_knee_link" file="assets/visual/left_knee_link.stl" maxhullvert="48" />
+    <mesh name="left_shank_inner_link" file="assets/visual/left_shank_inner_link.stl" maxhullvert="48" />
+    <mesh name="left_foot_palm_link" file="assets/visual/left_foot_palm_link.stl" maxhullvert="48" />
+    <mesh name="left_toe_01_proximal_link" file="assets/visual/left_toe_01_proximal_link.stl" maxhullvert="48" />
+    <mesh name="left_toe_01_middle_link" file="assets/visual/left_toe_01_middle_link.stl" maxhullvert="48" />
+    <mesh name="left_toe_01_distal_link" file="assets/visual/left_toe_01_distal_link.stl" maxhullvert="48" />
+    <mesh name="left_toe_02_proximal_link" file="assets/visual/left_toe_02_proximal_link.stl" maxhullvert="48" />
+    <mesh name="left_toe_02_middle_link" file="assets/visual/left_toe_02_middle_link.stl" maxhullvert="48" />
+    <mesh name="left_toe_02_distal_link" file="assets/visual/left_toe_02_distal_link.stl" maxhullvert="48" />
+    <mesh name="left_toe_04_proximal_link" file="assets/visual/left_toe_04_proximal_link.stl" maxhullvert="48" />
+    <mesh name="left_toe_04_middle_link" file="assets/visual/left_toe_04_middle_link.stl" maxhullvert="48" />
+    <mesh name="left_toe_04_distal_link" file="assets/visual/left_toe_04_distal_link.stl" maxhullvert="48" />
+    <mesh name="left_shank_outer_link" file="assets/visual/left_shank_outer_link.stl" maxhullvert="48" />
+    <mesh name="left_thigh_outer_link" file="assets/visual/left_thigh_outer_link.stl" maxhullvert="48" />
+    <mesh name="right_hip_roll_link" file="assets/visual/right_hip_roll_link.stl" maxhullvert="48" />
+    <mesh name="right_hip_pitch_link" file="assets/visual/right_hip_pitch_link.stl" maxhullvert="48" />
+    <mesh name="right_thigh_inner_link" file="assets/visual/right_thigh_inner_link.stl" maxhullvert="48" />
+    <mesh name="right_knee_link" file="assets/visual/right_knee_link.stl" maxhullvert="48" />
+    <mesh name="right_shank_inner_link" file="assets/visual/right_shank_inner_link.stl" maxhullvert="48" />
+    <mesh name="right_foot_palm_link" file="assets/visual/right_foot_palm_link.stl" maxhullvert="48" />
+    <mesh name="right_toe_02_proximal_link" file="assets/visual/right_toe_02_proximal_link.stl" maxhullvert="48" />
+    <mesh name="right_toe_02_middle_link" file="assets/visual/right_toe_02_middle_link.stl" maxhullvert="48" />
+    <mesh name="right_toe_02_distal_link" file="assets/visual/right_toe_02_distal_link.stl" maxhullvert="48" />
+    <mesh name="right_toe_04_proximal_link" file="assets/visual/right_toe_04_proximal_link.stl" maxhullvert="48" />
+    <mesh name="right_toe_04_middle_link" file="assets/visual/right_toe_04_middle_link.stl" maxhullvert="48" />
+    <mesh name="right_toe_04_distal_link" file="assets/visual/right_toe_04_distal_link.stl" maxhullvert="48" />
+    <mesh name="right_shank_outer_link" file="assets/visual/right_shank_outer_link.stl" maxhullvert="48" />
+    <mesh name="right_thigh_outer_link" file="assets/visual/right_thigh_outer_link.stl" maxhullvert="48" />
+    
+    <mesh name="distal_pad" file="assets/collision/distal_pad.obj" />
+    <mesh name="distal_base_hook" file="assets/collision/distal_base_hook.obj" />
+    <mesh name="distal_hook" file="assets/collision/distal_hook.obj" />
+    <mesh name="base_link_visual" file="assets/visual/base_link.obj" maxhullvert="48" />
+    <mesh name="mass_shift_rear_link" file="assets/visual/mass_shift_rear_link.stl" maxhullvert="48" />
+    <mesh name="mass_shift_right_link" file="assets/visual/mass_shift_right_link.stl" maxhullvert="48" />
+    <mesh name="mass_shift_front_link" file="assets/visual/mass_shift_front_link.stl" maxhullvert="48" />
+    <mesh name="mass_shift_left_link" file="assets/visual/mass_shift_left_link.stl" maxhullvert="48" />
+  </asset>
+  
+  <worldbody>
+    <!--机身-->
+    <body name="base_link" pos="0 0 .60">
+      <inertial pos="-0.00159709904029499 -0.0001852255670188 -0.0571446259814379" mass="2.00657668703102" fullinertia="0.0137921899808926 0.0142837737804824 0.0206072884052626 -2.59311689812611E-06 -0.000208427405952582 2.81624099398654E-05" />
+      <freejoint name="base_free" />
+      <site name="imu" size=".003" group="4" />
+      <!--四个旋翼推力点-->
+      <site name="rotor_fl" pos="0.14 0.14 0" size=".003" group="4" />
+      <site name="rotor_fr" pos="0.14 -0.14 0" size=".003" group="4" />
+      <site name="rotor_rl" pos="-0.14 0.14 0" size=".003" group="4" />
+      <site name="rotor_rr" pos="-0.14 -0.14 0" size=".003" group="4" />
+      <!--后滑块-->
+      <body name="mass_shift_rear_link" pos="-0.068 0 -0.06">
+        <inertial pos="1.68362136593325E-05 -2.26457624359489E-05 0.0124218066683499" mass="0.197381298715103" fullinertia="6.85106290726023E-05 1.27485912394579E-05 6.23291594258458E-05 2.45089196503897E-08 3.29404098489319E-08 -6.22283875365198E-08" />
+        <joint name="mass_shift_rear_joint" type="slide" axis="-1 0 0" range="-0.034 0.034" damping="0.5" frictionloss="0.01" armature="0.001" />
+        <geom type="mesh" mesh="mass_shift_rear_link" rgba=".7 .72 .75 1" class="visual" />
+      </body>
+      <!--右滑块-->
+      <body name="mass_shift_right_link" pos="0 -0.068 -0.06">
+        <inertial pos="2.26457624359457E-05 1.68362136593325E-05 0.0124218066683499" mass="0.197381298715103" fullinertia="1.27485912394579E-05 6.85106290726023E-05 6.23291594258458E-05 -2.45089196503896E-08 6.22283875365202E-08 3.29404098489319E-08" />
+        <joint name="mass_shift_right_joint" type="slide" axis="0 -1 0" range="-0.034 0.034" damping="0.5" frictionloss="0.01" armature="0.001" />
+        <geom type="mesh" mesh="mass_shift_right_link" rgba=".7 .72 .75 1" class="visual" />
+      </body>
+      <!--前滑块-->
+      <body name="mass_shift_front_link" pos="0.068 0 -0.06">
+        <inertial pos="-1.68362136593325E-05 2.26457624359413E-05 0.0124218066683499" mass="0.197381298715103" fullinertia="6.85106290726023E-05 1.27485912394579E-05 6.23291594258458E-05 2.45089196503895E-08 -3.29404098489319E-08 6.22283875365198E-08" />
+        <joint name="mass_shift_front_joint" type="slide" axis="1 0 0" range="-0.034 0.034" damping="0.5" frictionloss="0.01" armature="0.001" />
+        <geom type="mesh" mesh="mass_shift_front_link" rgba=".7 .72 .75 1" class="visual" />
+      </body>
+      <!--左滑块-->
+      <body name="mass_shift_left_link" pos="0 0.068 -0.06">
+        <inertial pos="-2.26457624359391E-05 -1.68362136593325E-05 0.0124218066683499" mass="0.197381298715103" fullinertia="1.27485912394579E-05 6.85106290726023E-05 6.23291594258458E-05 -2.45089196503894E-08 -6.22283875365202E-08 -3.29404098489319E-08" />
+        <joint name="mass_shift_left_joint" type="slide" axis="0 1 0" range="-0.034 0.034" damping="0.5" frictionloss="0.01" armature="0.001" />
+        <geom type="mesh" mesh="mass_shift_left_link" rgba=".7 .72 .75 1" class="visual" />
+      </body>
+      <!--左髋关节横滚-->
+      <body name="left_hip_roll_link" pos="0 0.075 -0.107">
+        <inertial pos="-0.00164155872234409 -0.00933043083333625 0.00226883139873758" mass="0.0981273118846138" fullinertia="4.78172938244341E-05 2.50011724396782E-05 5.15348023552282E-05 -1.50307523522777E-06 4.15287112448607E-06 3.67646092955522E-07" />
+        <joint name="left_hip_roll_joint" type="hinge" axis="1 0 0" range="-0.349065850398866 0.349065850398866" damping="0.02" frictionloss="0.005" armature="0.002" />
+        <geom type="mesh" mesh="left_hip_roll_link" rgba=".21 .48 .60 1" class="visual" />
+        <geom name="left_hip_roll_link_shell" type="box" class="collision" pos="0.002000000328 -0.008726400323 0.004000000656" size="0.03700000048 0.03527360037 0.02400000021" />
+        <!--左髋关节俯仰-->
+        <body name="left_hip_pitch_link" pos="-0.001402193 0.01 -0.015599483">
+          <inertial pos="0.00127441907820839 0.000105406120098697 -0.00109359265089111" mass="0.00979315084013627" fullinertia="5.57791068449178E-07 5.99117448852938E-07 8.19846021790544E-07 -1.29632176452319E-10 1.42742574708334E-07 3.162911377432E-10" />
+          <joint name="left_hip_pitch_joint" type="hinge" axis="0 -1 0" range="-0.610865238198015 0.610865238198015" damping="0.03" frictionloss="0.005" armature="0.002" />
+          <geom type="mesh" mesh="left_hip_pitch_link" rgba=".21 .48 .60 1" class="visual" />
+          <!--左大腿内连杆-->
+          <body name="left_thigh_inner_link" pos="-0.0056 0 0.0021">
+            <inertial pos="-0.0264324758882653 -1.57130156108742E-10 -0.0466702962569769" mass="0.00648083864794005" fullinertia="2.96166544958546E-06 3.82447395222827E-06 1.03903507863028E-06 -1.35493191544311E-15 -1.56519760030112E-06 -1.60918245109032E-15" />
+            <joint name="left_thigh_inner_joint" type="hinge" axis="0 -1 0" range="-0.785398163397448 0.785398163397448" damping="0.005" frictionloss="0.0005" armature="0.012" />
+            <geom type="mesh" mesh="left_thigh_inner_link" rgba=".21 .48 .60 1" class="visual" />
+            <geom name="left_thigh_collision" type="capsule" class="collision" fromto="0.007 0 0 -0.02825 0 -0.061054791" size=".010" />
+            <!--左膝盖底座-->
+            <body name="left_knee_link" pos="-0.03525 0 -0.061054791">
+              <inertial pos="-0.000426243492685621 0.00013735242380275 -0.0113830904437955" mass="0.0187517285476295" fullinertia="1.79976998630699E-06 3.8343754712652E-06 3.7037332093548E-06 -8.39702700074908E-09 -5.13478026726937E-07 -3.32131818408019E-09" />
+              <joint name="left_knee_inner_joint" type="hinge" axis="0 -1 0" range="-1.0471975511966 1.0471975511966" damping="0.005" frictionloss="0.0005" armature="0.00005" />
+              <geom type="mesh" mesh="left_knee_link" rgba=".21 .48 .60 1" class="visual" />
+              <!--左小腿内连杆-->
+              <body name="left_shank_inner_link" pos="0 0 -0.02025">
+                <inertial pos="0.00822730176785758 -2.0599781602737E-10 -0.0139920079204325" mass="0.00672264761379062" fullinertia="2.99623875849532E-06 3.9124850781608E-06 1.10291098769441E-06 1.62842293074773E-16 1.60912243825464E-06 -9.356406354602E-16" />
+                <joint name="left_shank_inner_joint" type="hinge" axis="0 -1 0" range="-1.30899693899575 1.30899693899575" damping="0.005" frictionloss="0.0005" armature="0.00005" />
+                <geom type="mesh" mesh="left_shank_inner_link" rgba=".21 .48 .60 1" class="visual" />
+                <geom name="left_shank_collision" type="capsule" class="collision" fromto="0.007 0 0 0.04225 0 -0.061054791" size=".010" />
+                <!--左脚掌底座横杆-->
+                <body name="left_foot_palm_link" pos="0.03525 0 -0.061054791">
+                  <site name="left_toe_01_rope_anchor" pos="0.0115923593 -0.00625735931 -0.0115" size=".001" rgba=".95 .22 .08 1" />
+                  <inertial pos="0.00749239524292606 0.00186973442142188 0.00132337877590027" mass="0.0156592649427386" fullinertia="1.62440841071929E-06 1.24592928499898E-06 1.80115897116824E-06 2.3862297520758E-08 -1.7391878979752E-07 -8.18396730601585E-08" />
+                  <joint name="left_foot_palm_joint" type="hinge" axis="0 -1 0" range="-0.785398163397448 0.785398163397448" damping="0.003" frictionloss="0.0005" armature="0.00005" />
+                  <geom type="mesh" mesh="left_foot_palm_link" rgba=".21 .48 .60 1" class="visual" />
+                  <geom name="left_foot_palm_link_shell" type="box" class="perch_contact" pos="0.007000000682 0 -0.001999999862" size="0.01653299481 0.01569935307 0.01249999925" friction="0.65 0.001 0.0008" />
+                  <site name="left_foot_palm_link_capture" pos=".007 0 -.032" size=".002" group="4" />
+                  <!--左脚趾01-->
+                  <body name="left_toe_01_proximal_link" pos="0.015835 -0.0105 -0.0075">
+                    <site name="left_toe_01_rope_guide_0" pos="0.00282842712 -0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                    <inertial pos="0.00628594349800713 -0.00646476629566289 -0.000984017065696508" mass="0.00245195449623334" fullinertia="1.04837705661278E-07 1.04850649021768E-07 1.85866779733542E-07 7.131227594722E-08 9.51907747799751E-09 -9.43268391354112E-09" />
+                    <joint class="toe" name="left_toe_01_root_joint" type="hinge" axis="-0.707106781 -0.707106781 0" range="-1.0471975511966 1.0471975511966" />
+                    <geom type="mesh" mesh="left_toe_01_proximal_link" rgba=".21 .48 .60 1" class="visual" />
+                    <geom name="left_toe_01_proximal_link_pad" type="mesh" class="perch_contact" contype="8" conaffinity="2037" mesh="left_toe_01_proximal_link" friction="0.65 0.001 0.0008" />
+                    <body name="left_toe_01_middle_link" pos="0.01272119 -0.01272119 -0.001573963">
+                      <site name="left_toe_01_rope_guide_1" pos="0.00282842712 -0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                      <inertial pos="0.00625130519482626 -0.00625130492437968 -0.0024149572353438" mass="0.000841519817019241" fullinertia="2.88271819074148E-08 2.88271819117424E-08 3.91473816866905E-08 1.34347948307189E-08 4.20218364465269E-09 -4.2021836430489E-09" />
+                      <joint class="toe" name="left_toe_01_middle_joint" type="hinge" axis="-0.707106781 -0.707106781 0" range="-1.30899693899575 1.30899693899575" />
+                      <geom type="mesh" mesh="left_toe_01_middle_link" rgba=".21 .48 .60 1" class="visual" />
+                      <geom name="left_toe_01_middle_link_pad" type="mesh" class="perch_contact" contype="8" conaffinity="2037" mesh="left_toe_01_middle_link" friction="0.65 0.001 0.0008" />
+                      <body name="left_toe_01_distal_link" pos="0.012575781 -0.012575781 -0.003135947">
+                        <site name="left_toe_01_rope_guide_2" pos="0.00282842712 -0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                        <inertial pos="0.00418095421723434 -0.00409757056514994 0.000947123289599117" mass="0.000701791711206648" fullinertia="2.2677400466097E-08 2.21901549001536E-08 3.18274692753233E-08 1.41375930774934E-08 5.76983740544349E-10 -5.21269593254547E-10" />
+                        <joint class="toe" name="left_toe_01_distal_joint" type="hinge" axis="-0.707106781 -0.707106781 0" range="-1.0471975511966 1.0471975511966" />
+                        <geom type="mesh" mesh="left_toe_01_distal_link" rgba=".21 .48 .60 1" class="visual" />
+                        <geom name="left_toe_01_distal_link_pad" type="mesh" mesh="distal_pad" euler="0 0 -0.7853981634" class="perch_contact" contype="8" conaffinity="2037" friction="0.65 0.001 0.0008" />
+                        <geom name="left_toe_01_distal_link_base_hook" type="mesh" mesh="distal_base_hook" euler="0 0 -0.7853981634" class="perch_contact" contype="8" conaffinity="2037" friction="0.45 0.0002 0.0001" />
+                        <geom name="left_toe_01_distal_link_hook" type="mesh" mesh="distal_hook" euler="0 0 -0.7853981634" class="perch_contact" contype="8" conaffinity="2037" friction="0.45 0.0002 0.0001" />
+                        <site name="left_toe_01_distal_link_tip" pos="0.01477966737 -0.01477966644 -0.006765560713" size=".0015" group="4" />
+                      </body>
+                    </body>
+                  </body>
+                  <!--左脚趾02-->
+                  <site name="left_toe_02_rope_anchor" pos="-0.00018 0 -0.0115" size=".001" rgba=".95 .22 .08 1" />
+                  <body name="left_toe_02_proximal_link" pos="-0.00618 0 -0.0075">
+                    <site name="left_toe_02_rope_guide_0" pos="-0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                    <inertial pos="-0.00901611290100602 0.000126447002993621 -0.000984017084911914" mass="0.00245195449623334" fullinertia="3.35319014178628E-08 1.76156453288788E-07 1.85866779709938E-07 -6.47167531189806E-12 -1.34009191292954E-08 -6.1089478819252E-11" />
+                    <joint class="toe" name="left_toe_02_root_joint" type="hinge" axis="0 1 0" range="-1.0471975511966 1.0471975511966" />
+                    <geom type="mesh" mesh="left_toe_02_proximal_link" rgba=".21 .48 .60 1" class="visual" />
+                    <geom name="left_toe_02_proximal_link_pad" type="mesh" class="perch_contact" contype="16" conaffinity="2029" mesh="left_toe_02_proximal_link" friction="0.65 0.001 0.0008" />
+                    <body name="left_toe_02_middle_link" pos="-0.017990479 0 -0.001573963">
+                      <site name="left_toe_02_rope_guide_1" pos="-0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                      <inertial pos="-0.00884068036366591 0 -0.00241495727026508" mass="0.000841519817019241" fullinertia="1.53923870893075E-08 4.22619767402975E-08 3.91473816762428E-08 5.16987882845642E-25 -5.94278512159755E-09 3.81278563598661E-25" />
+                      <joint class="toe" name="left_toe_02_middle_joint" type="hinge" axis="0 1 0" range="-1.30899693899575 1.30899693899575" />
+                      <geom type="mesh" mesh="left_toe_02_middle_link" rgba=".21 .48 .60 1" class="visual" />
+                      <geom name="left_toe_02_middle_link_pad" type="mesh" class="perch_contact" contype="16" conaffinity="2029" mesh="left_toe_02_middle_link" friction="0.65 0.001 0.0008" />
+                      <body name="left_toe_02_distal_link" pos="-0.01778484 0 -0.003135947">
+                        <site name="left_toe_02_rope_guide_2" pos="-0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                        <inertial pos="-0.00585380102552131 -5.89609546767234E-05 0.000947123241648418" mass="0.000701791711206648" fullinertia="8.29618460699719E-09 3.65713707606474E-08 3.18274692739294E-08 2.43622783289086E-10 -7.76582400386025E-10 -3.93958494152094E-11" />
+                        <joint class="toe" name="left_toe_02_distal_joint" type="hinge" axis="0 1 0" range="-1.0471975511966 1.0471975511966" />
+                        <geom type="mesh" mesh="left_toe_02_distal_link" rgba=".21 .48 .60 1" class="visual" />
+                        <geom name="left_toe_02_distal_link_pad" type="mesh" mesh="distal_pad" euler="0 0 3.141592654" class="perch_contact" contype="16" conaffinity="2029" friction="0.65 0.001 0.0008" />
+                        <geom name="left_toe_02_distal_link_base_hook" type="mesh" mesh="distal_base_hook" euler="0 0 3.141592654" class="perch_contact" contype="16" conaffinity="2029" friction="0.45 0.0002 0.0001" />
+                        <geom name="left_toe_02_distal_link_hook" type="mesh" mesh="distal_hook" euler="0 0 3.141592654" class="perch_contact" contype="16" conaffinity="2029" friction="0.45 0.0002 0.0001" />
+                        <site name="left_toe_02_distal_link_tip" pos="-0.02090160549 -1.399158801e-17 -0.006765560713" size=".0015" group="4" />
+                      </body>
+                    </body>
+                  </body>
+                  <!--左脚趾03-->
+                  <site name="left_toe_03_rope_anchor" pos="0.0115923593 0.00625735931 -0.0115" size=".001" rgba=".95 .22 .08 1" />
+                  <body name="left_toe_03_proximal_link" pos="0.015835 0.0105 -0.0075">
+                    <site name="left_toe_03_rope_guide_0" pos="0.00282842712 0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                    <inertial pos="0.00646476656456217 0.00628594322910785 -0.00098401706560447" mass="0.00245195449623334" fullinertia="1.04850649012054E-07 1.04837705671082E-07 1.85866779733453E-07 -7.13122759472646E-08 9.43268390854457E-09 9.51907748300109E-09" />
+                    <joint class="toe" name="left_toe_03_root_joint" type="hinge" axis="0.707106781 -0.707106781 0" range="-1.0471975511966 1.0471975511966" />
+                    <geom type="mesh" mesh="left_toe_01_proximal_link" rgba=".21 .48 .60 1" class="visual" euler="0 0 1.57079632679" />
+                    <geom name="left_toe_03_proximal_link_pad" type="mesh" class="perch_contact" contype="32" conaffinity="2013" mesh="left_toe_01_proximal_link" euler="0 0 1.57079632679" friction="0.65 0.001 0.0008" />
+                    <body name="left_toe_03_middle_link" pos="0.01272119 0.01272119 -0.001573963">
+                      <site name="left_toe_03_rope_guide_1" pos="0.00282842712 0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                      <inertial pos="0.00625130519482626 0.00625130492437967 -0.0024149572353438" mass="0.000841519817019241" fullinertia="2.88271819074148E-08 2.88271819117424E-08 3.91473816866905E-08 -1.34347948307189E-08 4.20218364465268E-09 4.20218364304891E-09" />
+                      <joint class="toe" name="left_toe_03_middle_joint" type="hinge" axis="0.707106781 -0.707106781 0" range="-1.30899693899575 1.30899693899575" />
+                      <geom type="mesh" mesh="left_toe_01_middle_link" rgba=".21 .48 .60 1" class="visual" euler="0 0 1.57079632679" />
+                      <geom name="left_toe_03_middle_link_pad" type="mesh" class="perch_contact" contype="32" conaffinity="2013" mesh="left_toe_01_middle_link" euler="0 0 1.57079632679" friction="0.65 0.001 0.0008" />
+                      <body name="left_toe_03_distal_link" pos="0.012575781 0.012575781 -0.003135947">
+                        <site name="left_toe_03_rope_guide_2" pos="0.00282842712 0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                        <inertial pos="0.00409757083548007 0.00418095394690422 0.000947123289556151" mass="0.000701791711206648" fullinertia="2.21901548996168E-08 2.26774004666912E-08 3.1827469275266E-08 -1.41375930775221E-08 5.21269595571982E-10 5.76983737976276E-10" />
+                        <joint class="toe" name="left_toe_03_distal_joint" type="hinge" axis="0.707106781 -0.707106781 0" range="-1.0471975511966 1.0471975511966" />
+                        <geom type="mesh" mesh="left_toe_01_distal_link" rgba=".21 .48 .60 1" class="visual" euler="0 0 1.57079632679" />
+                        <geom name="left_toe_03_distal_link_pad" type="mesh" mesh="distal_pad" euler="0 0 0.7853981634" class="perch_contact" contype="32" conaffinity="2013" friction="0.65 0.001 0.0008" />
+                        <geom name="left_toe_03_distal_link_base_hook" type="mesh" mesh="distal_base_hook" euler="0 0 0.7853981634" class="perch_contact" contype="32" conaffinity="2013" friction="0.45 0.0002 0.0001" />
+                        <geom name="left_toe_03_distal_link_hook" type="mesh" mesh="distal_hook" euler="0 0 0.7853981634" class="perch_contact" contype="32" conaffinity="2013" friction="0.45 0.0002 0.0001" />
+                        <site name="left_toe_03_distal_link_tip" pos="0.01477966737 0.01477966644 -0.006765560713" size=".0015" group="4" />
+                      </body>
+                    </body>
+                  </body>
+                  <!--左脚趾04-->
+                  <site name="left_toe_04_rope_anchor" pos="0.01418 0 -0.0115" size=".001" rgba=".95 .22 .08 1" />
+                  <body name="left_toe_04_proximal_link" pos="0.02018 0 -0.0075">
+                    <site name="left_toe_04_rope_guide_0" pos="0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                    <inertial pos="0.00901611343880457 -0.000126447002993663 -0.000984017062053422" mass="0.00245195449623334" fullinertia="3.3531901390261E-08 1.76156453288788E-07 1.8586677973754E-07 -6.47167537481042E-12 1.34009189724136E-08 6.10894788125896E-11" />
+                    <joint class="toe" name="left_toe_04_root_joint" type="hinge" axis="0 -1 0" range="-1.0471975511966 1.0471975511966" />
+                    <geom type="mesh" mesh="left_toe_04_proximal_link" rgba=".21 .48 .60 1" class="visual" />
+                    <geom name="left_toe_04_proximal_link_pad" type="mesh" class="perch_contact" contype="64" conaffinity="1981" mesh="left_toe_04_proximal_link" friction="0.65 0.001 0.0008" />
+                    <body name="left_toe_04_middle_link" pos="0.01799048 0 -0.001573963">
+                      <site name="left_toe_04_rope_guide_1" pos="0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                      <inertial pos="0.00884067990455903 0 -0.00241495722905982" mass="0.000841519817019241" fullinertia="1.53923870770672E-08 4.22619767402974E-08 3.91473816884831E-08 2.06795153138257E-25 5.94278509713353E-09 3.32164714728325E-24" />
+                      <joint class="toe" name="left_toe_04_middle_joint" type="hinge" axis="0 -1 0" range="-1.30899693899575 1.30899693899575" />
+                      <geom type="mesh" mesh="left_toe_04_middle_link" rgba=".21 .48 .60 1" class="visual" />
+                      <geom name="left_toe_04_middle_link_pad" type="mesh" class="perch_contact" contype="64" conaffinity="1981" mesh="left_toe_04_middle_link" friction="0.65 0.001 0.0008" />
+                      <body name="left_toe_04_distal_link" pos="0.01778484 0 -0.003135947">
+                        <site name="left_toe_04_rope_guide_2" pos="0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                        <inertial pos="0.00585380056618155 5.89609546767234E-05 0.000947123298093433" mass="0.000701791711206648" fullinertia="8.29618460539769E-09 3.65713707606474E-08 3.18274692755289E-08 2.43622783248504E-10 7.7658237615236E-10 3.93958496661033E-11" />
+                        <joint class="toe" name="left_toe_04_distal_joint" type="hinge" axis="0 -1 0" range="-1.0471975511966 1.0471975511966" />
+                        <geom type="mesh" mesh="left_toe_04_distal_link" rgba=".21 .48 .60 1" class="visual" />
+                        <geom name="left_toe_04_distal_link_pad" type="mesh" mesh="distal_pad" euler="0 0 0" class="perch_contact" contype="64" conaffinity="1981" friction="0.65 0.001 0.0008" />
+                        <geom name="left_toe_04_distal_link_base_hook" type="mesh" mesh="distal_base_hook" euler="0 0 0" class="perch_contact" contype="64" conaffinity="1981" friction="0.45 0.0002 0.0001" />
+                        <geom name="left_toe_04_distal_link_hook" type="mesh" mesh="distal_hook" euler="0 0 0" class="perch_contact" contype="64" conaffinity="1981" friction="0.45 0.0002 0.0001" />
+                        <site name="left_toe_04_distal_link_tip" pos="0.02090160549 -1.376398761e-17 -0.006765560713" size=".0015" group="4" />
+                      </body>
+                    </body>
+                  </body>
+                  <site name="left_foot_outer_closure_child" pos="0.014 0 0.007" size=".001" group="4" />
+                </body>
+              </body>
+              <body name="left_shank_outer_link" pos="0.014 0 -0.01325">
+                <inertial pos="0.0176250002569459 -1.38777878078145E-17 -0.0305273951434707" mass="0.00327667900453781" fullinertia="1.14662611454007E-06 1.48661833385828E-06 4.10662432060503E-07 7.11783181350608E-24 6.37363245673839E-07 -1.21788335653287E-23" />
+                <joint name="left_shank_outer_joint" type="hinge" axis="0 -1 0" range="-1.30899693899575 1.30899693899575" damping="0.005" frictionloss="0.0005" armature="0.00005" />
+                <geom type="mesh" mesh="left_shank_outer_link" rgba=".21 .48 .60 1" class="visual" />
+                <site name="left_foot_outer_closure_parent" pos="0.03525 0 -0.061054791" size=".001" group="4" />
+              </body>
+              <site name="left_knee_outer_closure_child" pos="0.014 0 -0.007" size=".001" group="4" />
+            </body>
+          </body>
+          <body name="left_thigh_outer_link" pos="0.0084 0 -0.0049">
+            <inertial pos="-0.0176249997470933 -1.38777878078145E-17 -0.0305273951831578" mass="0.00327667900453781" fullinertia="1.14662611470626E-06 1.48661833385828E-06 4.10662431894319E-07 -6.98826335088168E-24 -6.37363245577892E-07 -1.22536399521146E-23" />
+            <joint name="left_thigh_outer_joint" type="hinge" axis="0 -1 0" range="-0.785398163397448 0.785398163397448" damping="0.005" frictionloss="0.0005" armature="0.00005" />
+            <geom type="mesh" mesh="left_thigh_outer_link" rgba=".21 .48 .60 1" class="visual" />
+            <site name="left_knee_outer_closure_parent" pos="-0.03525 0 -0.061054791" size=".001" group="4" />
+          </body>
+        </body>
+      </body>
+      <body name="right_hip_roll_link" pos="0 -0.075 -0.107">
+        <inertial pos="-0.00164155872234409 0.00933043083333623 0.00226883139873758" mass="0.0981273118846138" fullinertia="4.7817293824434E-05 2.50011724396782E-05 5.15348023552282E-05 1.50307523522777E-06 4.15287112448606E-06 -3.67646092955525E-07" />
+        <joint name="right_hip_roll_joint" type="hinge" axis="1 0 0" range="-0.349065850398866 0.349065850398866" damping="0.02" frictionloss="0.005" armature="0.002" />
+        <geom type="mesh" mesh="right_hip_roll_link" rgba=".45 .55 .58 1" class="visual" />
+        <geom name="right_hip_roll_link_shell" type="box" class="collision" pos="0.002000000328 0.008726400323 0.004000000656" size="0.03700000048 0.03527360037 0.02400000021" />
+        <body name="right_hip_pitch_link" pos="-0.001402193 -0.01 -0.015599483">
+          <inertial pos="0.00127441907820839 -0.000105406120098697 -0.00109359265089111" mass="0.00979315084013627" fullinertia="5.57791068449178E-07 5.99117448852938E-07 8.19846021790544E-07 1.29632176452256E-10 1.42742574708334E-07 -3.1629113774316E-10" />
+          <joint name="right_hip_pitch_joint" type="hinge" axis="0 -1 0" range="-0.610865238198015 0.610865238198015" damping="0.03" frictionloss="0.005" armature="0.002" />
+          <geom type="mesh" mesh="right_hip_pitch_link" rgba=".45 .55 .58 1" class="visual" />
+          <body name="right_thigh_inner_link" pos="-0.0056 0 0.0021">
+            <inertial pos="-0.0264324758882653 -1.57130128353167E-10 -0.0466702962569769" mass="0.00648083864794005" fullinertia="2.96166544958546E-06 3.82447395222827E-06 1.03903507863028E-06 -1.35493180977954E-15 -1.56519760030112E-06 -1.60918225940889E-15" />
+            <joint name="right_thigh_inner_joint" type="hinge" axis="0 -1 0" range="-0.785398163397448 0.785398163397448" damping="0.005" frictionloss="0.0005" armature="0.012" />
+            <geom type="mesh" mesh="right_thigh_inner_link" rgba=".45 .55 .58 1" class="visual" />
+            <geom name="right_thigh_collision" type="capsule" class="collision" fromto="0.007 0 0 -0.02825 0 -0.061054791" size=".010" />
+            <body name="right_knee_link" pos="-0.03525 0 -0.061054791">
+              <inertial pos="-0.000426243492685621 -8.28423237860809E-05 -0.0113830904437955" mass="0.0187517285476295" fullinertia="1.7999950602616E-06 3.8343754712652E-06 3.70395828330942E-06 2.22661720674233E-08 -5.13478026726937E-07 1.87337906226373E-09" />
+              <joint name="right_knee_inner_joint" type="hinge" axis="0 -1 0" range="-1.0471975511966 1.0471975511966" damping="0.005" frictionloss="0.0005" armature="0.00005" />
+              <geom type="mesh" mesh="right_knee_link" rgba=".45 .55 .58 1" class="visual" />
+              <body name="right_shank_inner_link" pos="0 0 -0.02025">
+                <inertial pos="0.00822730176785686 -2.05997788271794E-10 -0.0139920079204321" mass="0.00672264761379062" fullinertia="2.99623875849532E-06 3.9124850781608E-06 1.10291098769441E-06 1.6284218086696E-16 1.60912243825464E-06 -9.35640438399535E-16" />
+                <joint name="right_shank_inner_joint" type="hinge" axis="0 -1 0" range="-1.30899693899575 1.30899693899575" damping="0.005" frictionloss="0.0005" armature="0.00005" />
+                <geom type="mesh" mesh="right_shank_inner_link" rgba=".45 .55 .58 1" class="visual" />
+                <geom name="right_shank_collision" type="capsule" class="collision" fromto="0.007 0 0 0.04225 0 -0.061054791" size=".010" />
+                <body name="right_foot_palm_link" pos="0.03525 0 -0.061054791">
+                  <site name="right_toe_01_rope_anchor" pos="0.0115923593 0.00625735931 -0.0115" size=".001" rgba=".95 .22 .08 1" />
+                  <site name="right_toe_02_rope_anchor" pos="-0.00018 0 -0.0115" size=".001" rgba=".95 .22 .08 1" />
+                  <site name="right_toe_03_rope_anchor" pos="0.0115923593 -0.00625735931 -0.0115" size=".001" rgba=".95 .22 .08 1" />
+                  <site name="right_toe_04_rope_anchor" pos="0.01418 0 -0.0115" size=".001" rgba=".95 .22 .08 1" />
+                  <inertial pos="0.00749239524292587 -0.00186973440183283 0.00132337877590033" mass="0.0156592649427386" fullinertia="1.62440841186637E-06 1.24592928499898E-06 1.80115897231532E-06 -2.38623032578623E-08 -1.73918789797524E-07 8.18396700870058E-08" />
+                  <joint name="right_foot_palm_joint" type="hinge" axis="0 -1 0" range="-0.785398163397448 0.785398163397448" damping="0.003" frictionloss="0.0005" armature="0.00005" />
+                  <geom type="mesh" mesh="right_foot_palm_link" rgba=".45 .55 .58 1" class="visual" />
+                  <geom name="right_foot_palm_link_shell" type="box" class="perch_contact" pos="0.007000000682 0 -0.001999999862" size="0.01653299481 0.01569935307 0.01249999925" friction="0.65 0.001 0.0008" />
+                  <site name="right_foot_palm_link_capture" pos=".007 0 -.032" size=".002" group="4" />
+                  <body name="right_toe_02_proximal_link" pos="-0.00618 0 -0.0075">
+                    <site name="right_toe_02_rope_guide_0" pos="-0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                    <inertial pos="-0.00901611290100635 0.000126447002993663 -0.000984017084911804" mass="0.00245195449623334" fullinertia="3.35319014178628E-08 1.76156453288788E-07 1.85866779709938E-07 -6.47167531189734E-12 -1.34009191292954E-08 -6.10894788192521E-11" />
+                    <joint class="toe" name="right_toe_02_root_joint" type="hinge" axis="0 1 0" range="-1.0471975511966 1.0471975511966" />
+                    <geom type="mesh" mesh="right_toe_02_proximal_link" rgba=".45 .55 .58 1" class="visual" />
+                    <geom name="right_toe_02_proximal_link_pad" type="mesh" class="perch_contact" contype="256" conaffinity="1789" mesh="right_toe_02_proximal_link" friction="0.65 0.001 0.0008" />
+                    <body name="right_toe_02_middle_link" pos="-0.017990479 0 -0.001573963">
+                      <site name="right_toe_02_rope_guide_1" pos="-0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                      <inertial pos="-0.00884068036366623 0 -0.00241495727026497" mass="0.000841519817019241" fullinertia="1.53923870893075E-08 4.22619767402974E-08 3.91473816762428E-08 2.06795153138257E-25 -5.94278512159753E-09 -3.24409896485641E-24" />
+                      <joint class="toe" name="right_toe_02_middle_joint" type="hinge" axis="0 1 0" range="-1.30899693899575 1.30899693899575" />
+                      <geom type="mesh" mesh="right_toe_02_middle_link" rgba=".45 .55 .58 1" class="visual" />
+                      <geom name="right_toe_02_middle_link_pad" type="mesh" class="perch_contact" contype="256" conaffinity="1789" mesh="right_toe_02_middle_link" friction="0.65 0.001 0.0008" />
+                      <body name="right_toe_02_distal_link" pos="-0.01778484 0 -0.003135947">
+                        <site name="right_toe_02_rope_guide_2" pos="-0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                        <inertial pos="-0.00585380102552163 -5.89609546767234E-05 0.000947123241648584" mass="0.000701791711206648" fullinertia="8.29618460699717E-09 3.65713707606474E-08 3.18274692739294E-08 2.43622783289076E-10 -7.76582400386067E-10 -3.93958494152058E-11" />
+                        <joint class="toe" name="right_toe_02_distal_joint" type="hinge" axis="0 1 0" range="-1.0471975511966 1.0471975511966" />
+                        <geom type="mesh" mesh="right_toe_02_distal_link" rgba=".45 .55 .58 1" class="visual" />
+                        <geom name="right_toe_02_distal_link_pad" type="mesh" mesh="distal_pad" euler="0 0 3.141592654" class="perch_contact" contype="256" conaffinity="1789" friction="0.65 0.001 0.0008" />
+                        <geom name="right_toe_02_distal_link_base_hook" type="mesh" mesh="distal_base_hook" euler="0 0 3.141592654" class="perch_contact" contype="256" conaffinity="1789" friction="0.45 0.0002 0.0001" />
+                        <geom name="right_toe_02_distal_link_hook" type="mesh" mesh="distal_hook" euler="0 0 3.141592654" class="perch_contact" contype="256" conaffinity="1789" friction="0.45 0.0002 0.0001" />
+                        <site name="right_toe_02_distal_link_tip" pos="-0.02090160549 1.376398761e-17 -0.006765560713" size=".0015" group="4" />
+                      </body>
+                    </body>
+                  </body>
+                  <body name="right_toe_01_proximal_link" pos="0.015835 0.0105 -0.0075">
+                    <site name="right_toe_01_rope_guide_0" pos="0.00282842712 0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                    <inertial pos="0.00646476656456183 0.00628594322910785 -0.000984017065604304" mass="0.00245195449623334" fullinertia="1.04850649012054E-07 1.04837705671082E-07 1.85866779733453E-07 -7.13122759472645E-08 9.43268390854457E-09 9.51907748300109E-09" />
+                    <joint class="toe" name="right_toe_01_root_joint" type="hinge" axis="0.707106781 -0.707106781 0" range="-1.0471975511966 1.0471975511966" />
+                    <geom type="mesh" mesh="left_toe_01_proximal_link" rgba=".45 .55 .58 1" class="visual" euler="0 0 1.57079632679" />
+                    <geom name="right_toe_01_proximal_link_pad" type="mesh" class="perch_contact" contype="128" conaffinity="1917" mesh="left_toe_01_proximal_link" euler="0 0 1.57079632679" friction="0.65 0.001 0.0008" />
+                    <body name="right_toe_01_middle_link" pos="0.01272119 0.01272119 -0.001573963">
+                      <site name="right_toe_01_rope_guide_1" pos="0.00282842712 0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                      <inertial pos="0.00625130519482592 0.00625130492437969 -0.00241495723534363" mass="0.000841519817019241" fullinertia="2.88271819074148E-08 2.88271819117424E-08 3.91473816866905E-08 -1.34347948307189E-08 4.20218364465268E-09 4.20218364304891E-09" />
+                      <joint class="toe" name="right_toe_01_middle_joint" type="hinge" axis="0.707106781 -0.707106781 0" range="-1.30899693899575 1.30899693899575" />
+                      <geom type="mesh" mesh="left_toe_01_middle_link" rgba=".45 .55 .58 1" class="visual" euler="0 0 1.57079632679" />
+                      <geom name="right_toe_01_middle_link_pad" type="mesh" class="perch_contact" contype="128" conaffinity="1917" mesh="left_toe_01_middle_link" euler="0 0 1.57079632679" friction="0.65 0.001 0.0008" />
+                      <body name="right_toe_01_distal_link" pos="0.012575781 0.012575781 -0.003135947">
+                        <site name="right_toe_01_rope_guide_2" pos="0.00282842712 0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                        <inertial pos="0.00409757083547974 0.00418095394690422 0.000947123289556262" mass="0.000701791711206648" fullinertia="2.21901548996168E-08 2.26774004666912E-08 3.1827469275266E-08 -1.41375930775221E-08 5.21269595571948E-10 5.76983737976247E-10" />
+                        <joint class="toe" name="right_toe_01_distal_joint" type="hinge" axis="0.707106781 -0.707106781 0" range="-1.0471975511966 1.0471975511966" />
+                        <geom type="mesh" mesh="left_toe_01_distal_link" rgba=".45 .55 .58 1" class="visual" euler="0 0 1.57079632679" />
+                        <geom name="right_toe_01_distal_link_pad" type="mesh" mesh="distal_pad" euler="0 0 0.7853981634" class="perch_contact" contype="128" conaffinity="1917" friction="0.65 0.001 0.0008" />
+                        <geom name="right_toe_01_distal_link_base_hook" type="mesh" mesh="distal_base_hook" euler="0 0 0.7853981634" class="perch_contact" contype="128" conaffinity="1917" friction="0.45 0.0002 0.0001" />
+                        <geom name="right_toe_01_distal_link_hook" type="mesh" mesh="distal_hook" euler="0 0 0.7853981634" class="perch_contact" contype="128" conaffinity="1917" friction="0.45 0.0002 0.0001" />
+                        <site name="right_toe_01_distal_link_tip" pos="0.01477966737 0.01477966644 -0.006765560713" size=".0015" group="4" />
+                      </body>
+                    </body>
+                  </body>
+                  <body name="right_toe_04_proximal_link" pos="0.02018 0 -0.0075">
+                    <site name="right_toe_04_rope_guide_0" pos="0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                    <inertial pos="0.00901611343880423 -0.000126447002993621 -0.000984017062053255" mass="0.00245195449623334" fullinertia="3.35319013902611E-08 1.76156453288788E-07 1.8586677973754E-07 -6.47167537481114E-12 1.3400918972414E-08 6.10894788125926E-11" />
+                    <joint class="toe" name="right_toe_04_root_joint" type="hinge" axis="0 -1 0" range="-1.0471975511966 1.0471975511966" />
+                    <geom type="mesh" mesh="right_toe_04_proximal_link" rgba=".45 .55 .58 1" class="visual" />
+                    <geom name="right_toe_04_proximal_link_pad" type="mesh" class="perch_contact" contype="1024" conaffinity="1021" mesh="right_toe_04_proximal_link" friction="0.65 0.001 0.0008" />
+                    <body name="right_toe_04_middle_link" pos="0.01799048 0 -0.001573963">
+                      <site name="right_toe_04_rope_guide_1" pos="0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                      <inertial pos="0.00884067990455869 0 -0.00241495722905966" mass="0.000841519817019241" fullinertia="1.53923870770672E-08 4.22619767402974E-08 3.91473816884831E-08 -2.1713491079517E-24 5.94278509713353E-09 3.40565767824567E-24" />
+                      <joint class="toe" name="right_toe_04_middle_joint" type="hinge" axis="0 -1 0" range="-1.30899693899575 1.30899693899575" />
+                      <geom type="mesh" mesh="right_toe_04_middle_link" rgba=".45 .55 .58 1" class="visual" />
+                      <geom name="right_toe_04_middle_link_pad" type="mesh" class="perch_contact" contype="1024" conaffinity="1021" mesh="right_toe_04_middle_link" friction="0.65 0.001 0.0008" />
+                      <body name="right_toe_04_distal_link" pos="0.01778484 0 -0.003135947">
+                        <site name="right_toe_04_rope_guide_2" pos="0.004 0 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                        <inertial pos="0.00585380056618121 5.89609546767234E-05 0.0009471232980936" mass="0.000701791711206648" fullinertia="8.29618460539768E-09 3.65713707606474E-08 3.18274692755289E-08 2.43622783248515E-10 7.76582376152401E-10 3.93958496661032E-11" />
+                        <joint class="toe" name="right_toe_04_distal_joint" type="hinge" axis="0 -1 0" range="-1.0471975511966 1.0471975511966" />
+                        <geom type="mesh" mesh="right_toe_04_distal_link" rgba=".45 .55 .58 1" class="visual" />
+                        <geom name="right_toe_04_distal_link_pad" type="mesh" mesh="distal_pad" euler="0 0 0" class="perch_contact" contype="1024" conaffinity="1021" friction="0.65 0.001 0.0008" />
+                        <geom name="right_toe_04_distal_link_base_hook" type="mesh" mesh="distal_base_hook" euler="0 0 0" class="perch_contact" contype="1024" conaffinity="1021" friction="0.45 0.0002 0.0001" />
+                        <geom name="right_toe_04_distal_link_hook" type="mesh" mesh="distal_hook" euler="0 0 0" class="perch_contact" contype="1024" conaffinity="1021" friction="0.45 0.0002 0.0001" />
+                        <site name="right_toe_04_distal_link_tip" pos="0.02090160549 1.399158801e-17 -0.006765560713" size=".0015" group="4" />
+                      </body>
+                    </body>
+                  </body>
+                  <body name="right_toe_03_proximal_link" pos="0.015835 -0.0105 -0.0075">
+                    <site name="right_toe_03_rope_guide_0" pos="0.00282842712 -0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                    <inertial pos="0.00628594349800679 -0.00646476629566288 -0.000984017065696396" mass="0.00245195449623334" fullinertia="1.04837705661279E-07 1.04850649021768E-07 1.85866779733542E-07 7.13122759472201E-08 9.51907747799779E-09 -9.43268391354142E-09" />
+                    <joint class="toe" name="right_toe_03_root_joint" type="hinge" axis="-0.707106781 -0.707106781 0" range="-1.0471975511966 1.0471975511966" />
+                    <geom type="mesh" mesh="left_toe_01_proximal_link" rgba=".45 .55 .58 1" class="visual" />
+                    <geom name="right_toe_03_proximal_link_pad" type="mesh" class="perch_contact" contype="512" conaffinity="1533" mesh="left_toe_01_proximal_link" friction="0.65 0.001 0.0008" />
+                    <body name="right_toe_03_middle_link" pos="0.01272119 -0.01272119 -0.001573963">
+                      <site name="right_toe_03_rope_guide_1" pos="0.00282842712 -0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                      <inertial pos="0.00625130519482592 -0.0062513049243797 -0.00241495723534363" mass="0.000841519817019241" fullinertia="2.88271819074148E-08 2.88271819117424E-08 3.91473816866905E-08 1.34347948307189E-08 4.20218364465269E-09 -4.2021836430489E-09" />
+                      <joint class="toe" name="right_toe_03_middle_joint" type="hinge" axis="-0.707106781 -0.707106781 0" range="-1.30899693899575 1.30899693899575" />
+                      <geom type="mesh" mesh="left_toe_01_middle_link" rgba=".45 .55 .58 1" class="visual" />
+                      <geom name="right_toe_03_middle_link_pad" type="mesh" class="perch_contact" contype="512" conaffinity="1533" mesh="left_toe_01_middle_link" friction="0.65 0.001 0.0008" />
+                      <body name="right_toe_03_distal_link" pos="0.012575781 -0.012575781 -0.003135947">
+                        <site name="right_toe_03_rope_guide_2" pos="0.00282842712 -0.00282842712 -0.004" size=".001" rgba=".95 .22 .08 1" />
+                        <inertial pos="0.00418095421723401 -0.00409757056514992 0.000947123289599283" mass="0.000701791711206648" fullinertia="2.2677400466097E-08 2.21901549001537E-08 3.18274692753233E-08 1.41375930774934E-08 5.76983740544373E-10 -5.21269593254577E-10" />
+                        <joint class="toe" name="right_toe_03_distal_joint" type="hinge" axis="-0.707106781 -0.707106781 0" range="-1.0471975511966 1.0471975511966" />
+                        <geom type="mesh" mesh="left_toe_01_distal_link" rgba=".45 .55 .58 1" class="visual" />
+                        <geom name="right_toe_03_distal_link_pad" type="mesh" mesh="distal_pad" euler="0 0 -0.7853981634" class="perch_contact" contype="512" conaffinity="1533" friction="0.65 0.001 0.0008" />
+                        <geom name="right_toe_03_distal_link_base_hook" type="mesh" mesh="distal_base_hook" euler="0 0 -0.7853981634" class="perch_contact" contype="512" conaffinity="1533" friction="0.45 0.0002 0.0001" />
+                        <geom name="right_toe_03_distal_link_hook" type="mesh" mesh="distal_hook" euler="0 0 -0.7853981634" class="perch_contact" contype="512" conaffinity="1533" friction="0.45 0.0002 0.0001" />
+                        <site name="right_toe_03_distal_link_tip" pos="0.01477966737 -0.01477966644 -0.006765560713" size=".0015" group="4" />
+                      </body>
+                    </body>
+                  </body>
+                  <site name="right_foot_outer_closure_child" pos="0.014 0 0.007" size=".001" group="4" />
+                </body>
+              </body>
+              <body name="right_shank_outer_link" pos="0.014 0 -0.01325">
+                <inertial pos="0.0176250002569455 1.38777878078145E-17 -0.0305273951434706" mass="0.00327667900453781" fullinertia="1.14662611454007E-06 1.48661833385828E-06 4.10662432060503E-07 7.11783181350608E-24 6.37363245673839E-07 -1.21788335653287E-23" />
+                <joint name="right_shank_outer_joint" type="hinge" axis="0 -1 0" range="-1.30899693899575 1.30899693899575" damping="0.005" frictionloss="0.0005" armature="0.00005" />
+                <geom type="mesh" mesh="right_shank_outer_link" rgba=".45 .55 .58 1" class="visual" />
+                <site name="right_foot_outer_closure_parent" pos="0.03525 0 -0.061054791" size=".001" group="4" />
+              </body>
+              <site name="right_knee_outer_closure_child" pos="0.014 0 -0.007" size=".001" group="4" />
+            </body>
+          </body>
+          <body name="right_thigh_outer_link" pos="0.0084 0 -0.0049">
+            <inertial pos="-0.0176249997470933 1.38777878078145E-17 -0.0305273951831578" mass="0.00327667900453781" fullinertia="1.14662611470626E-06 1.48661833385828E-06 4.10662431894319E-07 -6.98826335088168E-24 -6.37363245577892E-07 -1.22536399521146E-23" />
+            <joint name="right_thigh_outer_joint" type="hinge" axis="0 -1 0" range="-0.785398163397448 0.785398163397448" damping="0.005" frictionloss="0.0005" armature="0.00005" />
+            <geom type="mesh" mesh="right_thigh_outer_link" rgba=".45 .55 .58 1" class="visual" />
+            <site name="right_knee_outer_closure_parent" pos="-0.03525 0 -0.061054791" size=".001" group="4" />
+          </body>
+        </body>
+      </body>
+      <geom type="mesh" mesh="base_link_visual" material="body_matte" class="visual" />
+      <!--连续机身包络覆盖上下板之间的内部空间；底面止于髋部上方，髋部用自己的碰撞体。-->
+      <!--下挂设备和四个机臂保留粗包络；内部滑块不参与接触。-->
+      <geom name="base_collision" type="box" pos="0 0 -0.016" size="0.129 0.129 0.059" contype="4" conaffinity="2041" class="collision" />
+      <geom name="base_equipment_collision" type="box" pos="0 0 -0.099" size="0.058 0.029 0.027" contype="4" conaffinity="2041" class="collision" />
+      <geom name="base_arm_fl_collision" type="box" pos="0.1345 0.1345 -0.0085" size="0.082 0.070 0.026" euler="0 0 0.7853981633974483" contype="4" conaffinity="2041" class="collision" />
+      <geom name="base_arm_fr_collision" type="box" pos="0.1345 -0.1345 -0.0085" size="0.082 0.070 0.026" euler="0 0 -0.7853981633974483" contype="4" conaffinity="2041" class="collision" />
+      <geom name="base_arm_rl_collision" type="box" pos="-0.1345 0.1345 -0.0085" size="0.082 0.070 0.026" euler="0 0 2.356194490192345" contype="4" conaffinity="2041" class="collision" />
+      <geom name="base_arm_rr_collision" type="box" pos="-0.1345 -0.1345 -0.0085" size="0.082 0.070 0.026" euler="0 0 -2.356194490192345" contype="4" conaffinity="2041" class="collision" />
+    </body>
+  </worldbody>
+  <!--腿部闭环连接及关节联动-->
+  <equality>
+    <connect name="left_knee_outer_closure" site1="left_knee_outer_closure_parent" site2="left_knee_outer_closure_child" solref=".003 1" />
+    <connect name="left_foot_outer_closure" site1="left_foot_outer_closure_parent" site2="left_foot_outer_closure_child" solref=".003 1" />
+    <connect name="right_knee_outer_closure" site1="right_knee_outer_closure_parent" site2="right_knee_outer_closure_child" solref=".003 1" />
+    <connect name="right_foot_outer_closure" site1="right_foot_outer_closure_parent" site2="right_foot_outer_closure_child" solref=".003 1" />
+    <joint name="left_knee_gear_coupling" joint1="left_shank_inner_joint" joint2="left_knee_inner_joint" polycoef="0 1 0 0 0" solref=".003 1" />
+    <joint name="right_knee_gear_coupling" joint1="right_shank_inner_joint" joint2="right_knee_inner_joint" polycoef="0 1 0 0 0" solref=".003 1" />
+  </equality>
+  <!--八根绳：每趾一根，依次经过脚掌锚点与三节趾的导向点-->
+  <tendon>
+    <spatial name="left_toe_01_rope" width=".0008" rgba=".95 .22 .08 1" limited="true" range=".01 .10">
+      <site site="left_toe_01_rope_anchor" />
+      <site site="left_toe_01_rope_guide_0" />
+      <site site="left_toe_01_rope_guide_1" />
+      <site site="left_toe_01_rope_guide_2" />
+    </spatial>
+    <spatial name="left_toe_02_rope" width=".0008" rgba=".95 .22 .08 1" limited="true" range=".01 .10">
+      <site site="left_toe_02_rope_anchor" />
+      <site site="left_toe_02_rope_guide_0" />
+      <site site="left_toe_02_rope_guide_1" />
+      <site site="left_toe_02_rope_guide_2" />
+    </spatial>
+    <spatial name="left_toe_03_rope" width=".0008" rgba=".95 .22 .08 1" limited="true" range=".01 .10">
+      <site site="left_toe_03_rope_anchor" />
+      <site site="left_toe_03_rope_guide_0" />
+      <site site="left_toe_03_rope_guide_1" />
+      <site site="left_toe_03_rope_guide_2" />
+    </spatial>
+    <spatial name="left_toe_04_rope" width=".0008" rgba=".95 .22 .08 1" limited="true" range=".01 .10">
+      <site site="left_toe_04_rope_anchor" />
+      <site site="left_toe_04_rope_guide_0" />
+      <site site="left_toe_04_rope_guide_1" />
+      <site site="left_toe_04_rope_guide_2" />
+    </spatial>
+    <spatial name="right_toe_01_rope" width=".0008" rgba=".95 .22 .08 1" limited="true" range=".01 .10">
+      <site site="right_toe_01_rope_anchor" />
+      <site site="right_toe_01_rope_guide_0" />
+      <site site="right_toe_01_rope_guide_1" />
+      <site site="right_toe_01_rope_guide_2" />
+    </spatial>
+    <spatial name="right_toe_02_rope" width=".0008" rgba=".95 .22 .08 1" limited="true" range=".01 .10">
+      <site site="right_toe_02_rope_anchor" />
+      <site site="right_toe_02_rope_guide_0" />
+      <site site="right_toe_02_rope_guide_1" />
+      <site site="right_toe_02_rope_guide_2" />
+    </spatial>
+    <spatial name="right_toe_03_rope" width=".0008" rgba=".95 .22 .08 1" limited="true" range=".01 .10">
+      <site site="right_toe_03_rope_anchor" />
+      <site site="right_toe_03_rope_guide_0" />
+      <site site="right_toe_03_rope_guide_1" />
+      <site site="right_toe_03_rope_guide_2" />
+    </spatial>
+    <spatial name="right_toe_04_rope" width=".0008" rgba=".95 .22 .08 1" limited="true" range=".01 .10">
+      <site site="right_toe_04_rope_anchor" />
+      <site site="right_toe_04_rope_guide_0" />
+      <site site="right_toe_04_rope_guide_1" />
+      <site site="right_toe_04_rope_guide_2" />
+    </spatial>
+  </tendon>
+  <!--22 路控制：四桨推力、四滑块位置、六腿部角度、八绳长目标-->
+  <!--执行器由 brid_constants.get_spec() 添加；原生 MuJoCo 工具也必须使用该入口。-->
+  <!--IMU；关节位置和速度直接从 qpos / qvel 读取。-->
+  <sensor>
+    <gyro name="gyro" site="imu" />
+    <accelerometer name="accelerometer" site="imu" />
+  </sensor>
+</mujoco>
