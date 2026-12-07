@@ -1,3 +1,5 @@
+import math
+from mjlab.managers.termination_manager import TerminationTermCfg
 import mujoco
 import re
 import xml.etree.ElementTree as ET
@@ -18,9 +20,22 @@ from mjlab.envs import mdp as env_mdp
 from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 from src.tasks.perching.mdp.observations import (
+    action_context,
+    perch_state_b,
     toe_tendon_length,
     toe_tendon_velocity,
 )
+from mjlab.managers.reward_manager import RewardTermCfg
+
+from src.tasks.fly.mdp.actions import FlightSetpointActionCfg
+from src.tasks.perching.mdp.rewards import (
+    along_branch_offset_l2,
+    body_ang_vel_l2,
+    body_tilt_l2,
+    branch_support,
+    leg_action_rate_l2,
+)
+from src.tasks.perching.mdp.terminations import illegal_contact
 
 # 从scene加载关键帧 调用mujoco底层forward 瞬间数据都在data中了
 def load_perching_reference() -> tuple[mujoco.MjModel, mujoco.MjData]:
@@ -264,8 +279,22 @@ def make_perching_actions_cfg(
             reference = float(data.ctrl[actuator_id])
             offsets[target_name] = reference
 
-            lower, upper = model.actuator_ctrlrange[actuator_id]
-            limits[target_name] = (float(lower), float(upper))
+            lower, upper = map(float, model.actuator_ctrlrange[actuator_id])
+            if transmission == TransmissionType.JOINT:
+                if model.jnt_limited[target_id]:
+                    joint_lower, joint_upper = map(float, model.jnt_range[target_id])
+                    lower = max(lower, joint_lower)
+                    upper = min(upper, joint_upper)
+                margin = 0.002 if group_name == "sliders" else math.radians(2.0)
+                lower += margin
+                upper -= margin
+
+            if not lower <= reference <= upper:
+                raise ValueError(
+                    f"{name}: reference {reference} lies outside target limits "
+                    f"[{lower}, {upper}]"
+                )
+            limits[target_name] = (lower, upper)
 
         if transmission == TransmissionType.JOINT:
             actions[group_name] = JointPositionActionCfg(
@@ -322,7 +351,8 @@ def make_perching_observations_cfg() -> dict[str, ObservationGroupCfg]:
             func=toe_tendon_velocity,
             params={"asset_cfg": toe_tendons},
         ),
-        "last_action": ObservationTermCfg(func=env_mdp.last_action),
+        "perch_state_b": ObservationTermCfg(func=perch_state_b),
+        "action_context": ObservationTermCfg(func=action_context),
     }
 
     return {
@@ -334,11 +364,54 @@ def make_perching_observations_cfg() -> dict[str, ObservationGroupCfg]:
         for group_name in ("actor", "critic")
     }
 
-def make_perching_env_cfg(num_envs: int = 1) -> ManagerBasedRlEnvCfg:
+def make_perching_env_cfg(num_envs: int = 1, flight_enabled: bool = False) -> ManagerBasedRlEnvCfg:
     model, data = load_perching_reference()
     controls, activations = get_perching_actuator_reference(model, data)
 
     actions = make_perching_actions_cfg(model, data)
+    actions["flight"] = FlightSetpointActionCfg(
+        entity_name="robot",
+        enabled=flight_enabled,
+    )
+
+    base_id = model.body("base_link").id
+    body_weight = float(model.body_subtreemass[base_id] * abs(model.opt.gravity[2]))
+
+    rewards = {
+        "branch_support": RewardTermCfg(
+            func=branch_support,
+            weight=2.0,
+            params={"body_weight": body_weight},
+        ),
+        "body_tilt": RewardTermCfg(func=body_tilt_l2, weight=-1.0),
+        "body_ang_vel": RewardTermCfg(func=body_ang_vel_l2, weight=-0.04),
+        "along_branch_offset": RewardTermCfg(
+            func=along_branch_offset_l2,
+            weight=-0.15,
+        ),
+        "leg_action_rate": RewardTermCfg(func=leg_action_rate_l2, weight=-0.05),
+        "nonfoot_branch": RewardTermCfg(
+            func=illegal_contact,
+            weight=-2.0,
+            params={"sensor_name": "nonfoot_branch", "force_threshold": 2.0},
+        ),
+        "failure": RewardTermCfg(func=env_mdp.is_terminated, weight=-20.0),
+    }
+
+    terminations = {
+        "time_out": TerminationTermCfg(
+            func=env_mdp.time_out,
+            time_out=True,
+        ),
+        "fell_over": TerminationTermCfg(
+            func=env_mdp.bad_orientation,
+            params={"limit_angle": math.radians(45.0)},
+        ),
+        "hit_ground": TerminationTermCfg(
+            func=illegal_contact,
+            params={"sensor_name": "robot_ground", "force_threshold": 10.0},
+        ),
+    }
 
     return ManagerBasedRlEnvCfg(
         scene=make_perching_scene_cfg(num_envs=num_envs),
@@ -347,5 +420,7 @@ def make_perching_env_cfg(num_envs: int = 1) -> ManagerBasedRlEnvCfg:
         events=make_perching_events_cfg(controls, activations),
         observations=make_perching_observations_cfg(),
         decimation=10,
+        terminations = terminations,
+        rewards=rewards,
         episode_length_s=6.0,
     )
