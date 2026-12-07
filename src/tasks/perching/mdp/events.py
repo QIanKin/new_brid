@@ -4,6 +4,7 @@ from mjlab.actuator.actuator import TransmissionType
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.envs.mdp.events import reset_scene_to_default
 from mjlab.managers.event_manager import EventTermCfg
+from mjlab.utils.lab_api.math import quat_apply, quat_from_angle_axis, quat_mul
 
 
 class ResetPerchingState:
@@ -101,3 +102,31 @@ class ResetPerchingState:
         # 同步 mjlab 目标，避免控制更新立即覆盖参考指令。
         for buffer, target_ids, values in self.target_buffers:
             buffer[env_ids[:, None], target_ids] = values
+
+
+def tilt_perched_pose(
+    env: ManagerBasedRlEnv,
+    env_ids: torch.Tensor | None,
+    branch_center: tuple[float, float, float],
+    branch_axis: tuple[float, float, float],
+    angle_range: tuple[float, float],
+) -> None:
+    """Rotate the already-grasping robot around the branch centerline."""
+    if env_ids is None:
+        env_ids = torch.arange(env.num_envs, device=env.device)
+
+    robot = env.scene["robot"]
+    nominal_pose = robot.data.default_root_state[env_ids, :7]
+    center = nominal_pose.new_tensor(branch_center)
+    axis = nominal_pose.new_tensor(branch_axis).expand(len(env_ids), 3)
+    angles = nominal_pose.new_empty(len(env_ids)).uniform_(*angle_range)
+    rotation = quat_from_angle_axis(angles, axis)
+    position = (
+        env.scene.env_origins[env_ids]
+        + center
+        + quat_apply(rotation, nominal_pose[:, :3] - center)
+    )
+    orientation = quat_mul(rotation, nominal_pose[:, 3:7])
+    robot.write_root_link_pose_to_sim(
+        torch.cat((position, orientation), dim=-1), env_ids=env_ids
+    )

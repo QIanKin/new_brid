@@ -12,7 +12,8 @@ from mjlab.managers.event_manager import EventTermCfg
 from mjlab.envs.mdp.actions import JointPositionActionCfg, TendonLengthActionCfg
 from mjlab.managers.action_manager import ActionTermCfg
 from src.tasks.perching.config.sim_cfg import make_perching_sim_cfg as make_perching_sim_cfg
-from src.tasks.perching.mdp.events import ResetPerchingState
+from src.tasks.perching.mdp.actions import SliderPositionActionCfg
+from src.tasks.perching.mdp.events import ResetPerchingState, tilt_perched_pose
 from mjlab.sensor import ContactMatch, ContactSensorCfg
 from mjlab.actuator.actuator import TransmissionType
 from mjlab.envs import ManagerBasedRlEnvCfg
@@ -213,10 +214,13 @@ def make_perching_contact_sensors() -> tuple[ContactSensorCfg, ...]:
 
 # 事件配置 先组装第一个event
 def make_perching_events_cfg(
-    controls: dict[str, float],
-    activations: dict[str, tuple[float, ...]],
+    model: mujoco.MjModel,
+    data: mujoco.MjData,
+    *,
+    flight_enabled: bool,
 ) -> dict[str, EventTermCfg]:
-    return {
+    controls, activations = get_perching_actuator_reference(model, data)
+    events = {
         "reset_perching_state": EventTermCfg(
             func=ResetPerchingState,
             mode="reset",
@@ -226,6 +230,32 @@ def make_perching_events_cfg(
             },
         ),
     }
+    if not flight_enabled:
+        branch_id = model.geom("branch").id
+        branch_center = data.geom_xpos[branch_id]
+        branch_axis = data.geom_xmat[branch_id].reshape(3, 3)[:, 2]
+        tilt = math.radians(2.0)
+        events["tilt_perched_pose"] = EventTermCfg(
+            func=tilt_perched_pose,
+            mode="reset",
+            params={
+                "branch_center": tuple(map(float, branch_center)),
+                "branch_axis": tuple(map(float, branch_axis)),
+                "angle_range": (-tilt, tilt),
+            },
+        )
+        events["push_robot"] = EventTermCfg(
+            func=env_mdp.apply_body_impulse,
+            mode="step",
+            params={
+                "asset_cfg": SceneEntityCfg("robot", body_names=("base_link",)),
+                "force_range": (-0.4, 0.4),
+                "torque_range": (0.0, 0.0),
+                "duration_s": (0.10, 0.10),
+                "cooldown_s": (4.0, 4.0),
+            },
+        )
+    return events
 
 def make_perching_actions_cfg(
     model: mujoco.MjModel,
@@ -235,22 +265,22 @@ def make_perching_actions_cfg(
         "sliders": (
             "mass_shift_.*_servo",
             TransmissionType.JOINT,
-            0.010,
+            1.0,  # Fraction of the available travel on each side.
         ),
         "hips": (
             "(left|right)_hip_(roll|pitch)_servo",
             TransmissionType.JOINT,
-            0.10,
+            0.20,
         ),
         "thighs": (
             "(left|right)_thigh_inner_servo",
             TransmissionType.JOINT,
-            0.10,
+            0.25,
         ),
         "toes": (
             "(left|right)_toe_.*_rope_servo",
             TransmissionType.TENDON,
-            0.005,
+            0.010,
         ),
     }
 
@@ -297,7 +327,10 @@ def make_perching_actions_cfg(
             limits[target_name] = (lower, upper)
 
         if transmission == TransmissionType.JOINT:
-            actions[group_name] = JointPositionActionCfg(
+            action_cfg = (
+                SliderPositionActionCfg if group_name == "sliders" else JointPositionActionCfg
+            )
+            actions[group_name] = action_cfg(
                 entity_name="robot",
                 actuator_names=tuple(targets),
                 scale=scale,
@@ -366,7 +399,6 @@ def make_perching_observations_cfg() -> dict[str, ObservationGroupCfg]:
 
 def make_perching_env_cfg(num_envs: int = 1, flight_enabled: bool = False) -> ManagerBasedRlEnvCfg:
     model, data = load_perching_reference()
-    controls, activations = get_perching_actuator_reference(model, data)
 
     actions = make_perching_actions_cfg(model, data)
     actions["flight"] = FlightSetpointActionCfg(
@@ -417,10 +449,10 @@ def make_perching_env_cfg(num_envs: int = 1, flight_enabled: bool = False) -> Ma
         scene=make_perching_scene_cfg(num_envs=num_envs),
         sim=make_perching_sim_cfg(),
         actions=actions,
-        events=make_perching_events_cfg(controls, activations),
+        events=make_perching_events_cfg(model, data, flight_enabled=flight_enabled),
         observations=make_perching_observations_cfg(),
         decimation=10,
-        terminations = terminations,
+        terminations=terminations,
         rewards=rewards,
-        episode_length_s=6.0,
+        episode_length_s=20.0,
     )
